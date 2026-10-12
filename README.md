@@ -2,7 +2,7 @@
 
 Aplicación web del proyecto **Centro Médico UNI**, organizada en dos módulos principales: un frontend desarrollado con React y TypeScript, y un backend desarrollado con Node.js, Express y Prisma.
 
-> **Estado actual:** el backend dispone de una ruta inicial de comprobación (`GET /`) y el frontend conserva la pantalla inicial de Vite. Ajusta esta descripción conforme se incorporen las funcionalidades del sistema médico.
+> **Estado actual:** el backend dispone de una ruta inicial de comprobación (`GET /`) y el frontend conserva la pantalla inicial de Vite.
 
 ## Tabla de contenidos
 
