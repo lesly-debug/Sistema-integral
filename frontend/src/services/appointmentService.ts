@@ -11,14 +11,11 @@ export interface Appointment {
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
 export async function getAppointments(): Promise<Appointment[]> {
-  try {
-    const response = await fetch(`${API_URL}/appointments`);
-    if (!response.ok) throw new Error('Error al obtener las citas');
-    return await response.json();
-  } catch (error) {
-    console.error(error);
-    return [];
+  const response = await fetch(`${API_URL}/appointments`);
+  if (!response.ok) {
+    throw new Error('Error al obtener las citas');
   }
+  return await response.json();
 }
 
 export async function createAppointment(appointment: Appointment): Promise<Appointment> {
