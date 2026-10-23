@@ -27,19 +27,16 @@ export default function AppointmentsPage() {
 
     void loadAppointments();
   }, []);
+  
+const handleCreateAppointment = async (
+  newAppointment: Appointment
+): Promise<void> => {
+  const saved = await createAppointment(newAppointment);
 
-  const handleCreateAppointment = async (
-    newAppointment: Appointment
-  ) => {
-    try {
-      const saved = await createAppointment(newAppointment);
-      setAppointments((prev) => [...prev, saved]);
-      setError('');
-      setIsModalOpen(false);
-    } catch {
-      setError('No se pudo guardar la cita. Inténtalo nuevamente.');
-    }
-  };
+  setAppointments((prev) => [...prev, saved]);
+  setError("");
+  setIsModalOpen(false);
+};
 
   return (
     <div className="min-h-screen bg-gray-50 p-6 max-w-4xl mx-auto space-y-6">
