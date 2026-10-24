@@ -26,39 +26,59 @@ enum AppointmentStatus {
   CANCELLED
 }
 
-model User {
-  id       Int    @id @default(autoincrement())
-  email    String @unique
-  passwordHash String
-  role UserRole @default(PATIENT)
-  createAt DateTime @default(now())
+enum PatientType {
+  UNI
+  EXTERNAL
+}
 
-  doctor Doctor?
+enum DayOfWeek {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String
+  role         UserRole @default(PATIENT)
+  createAt     DateTime @default(now())
+
+  doctor  Doctor?
   patient Patient?
 }
 
-model Specialy {
-  id Int @id @default(autoincrement())
-  name String @unique
+model Specialty {
+  id      Int      @id @default(autoincrement())
+  name    String   @unique
   doctors Doctor[]
 }
 
 model Doctor {
-  id Int @id @default(autoincrement())
-  userId Int @unique
+  id            Int    @id @default(autoincrement())
+  userId        Int    @unique
   licenseNumber String @unique
-  specialtyId Int 
-  
-  user User @relation(fields: [userId], references: [id])
-  specialty Specialy @relation(fields: [specialtyId], references: [id])
+  specialtyId   Int
+
+  user        User            @relation(fields: [userId], references: [id])
+  specialty   Specialty       @relation(fields: [specialtyId], references: [id])
   appointments Appointment[]
+  schedules    DoctorSchedule[]
+
+  @@index([specialtyId])
 }
 
 model Patient {
-  id             Int    @id @default(autoincrement())
-  userId         Int    @unique
-  documentNumber String @unique
+  id             Int        @id @default(autoincrement())
+  userId         Int        @unique
+  documentNumber String     @unique
   phone          String?
+  patientType    PatientType
+  uniCode        String?    @unique
 
   user         User          @relation(fields: [userId], references: [id])
   appointments Appointment[]
@@ -78,4 +98,17 @@ model Appointment {
 
   @@index([doctorId, scheduledAt])
   @@index([patientId, scheduledAt])
+}
+
+model DoctorSchedule {
+  id                 Int       @id @default(autoincrement())
+  doctorId           Int
+  dayOfWeek          DayOfWeek
+  startTime          DateTime  @db.Time(0)
+  endTime            DateTime  @db.Time(0)
+  slotDurationMinutes Int
+
+  doctor Doctor @relation(fields: [doctorId], references: [id])
+
+  @@index([doctorId, dayOfWeek])
 }
