@@ -24,11 +24,25 @@ enum AppointmentStatus {
   CONFIRMED
   COMPLETED
   CANCELLED
+  NO_SHOW
 }
 
 enum PatientType {
   UNI
   EXTERNAL
+}
+
+enum DoctorStatus {
+  AVAILABLE
+  BUSY
+  ON_LEAVE
+  INACTIVE
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
 }
 
 enum DayOfWeek {
@@ -45,6 +59,9 @@ model User {
   id           Int      @id @default(autoincrement())
   email        String   @unique
   passwordHash String
+  firstName    String   
+  lastName     String   
+  phone        String?  
   role         UserRole @default(PATIENT)
   createAt     DateTime @default(now())
 
@@ -53,19 +70,21 @@ model User {
 }
 
 model Specialty {
-  id      Int      @id @default(autoincrement())
-  name    String   @unique
-  doctors Doctor[]
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  description String?  
+  doctors     Doctor[]
 }
 
 model Doctor {
-  id            Int    @id @default(autoincrement())
-  userId        Int    @unique
-  licenseNumber String @unique
+  id            Int          @id @default(autoincrement())
+  userId        Int          @unique
+  licenseNumber String       @unique
   specialtyId   Int
+  status        DoctorStatus @default(AVAILABLE) 
 
-  user        User            @relation(fields: [userId], references: [id])
-  specialty   Specialty       @relation(fields: [specialtyId], references: [id])
+  user         User             @relation(fields: [userId], references: [id])
+  specialty    Specialty        @relation(fields: [specialtyId], references: [id])
   appointments Appointment[]
   schedules    DoctorSchedule[]
 
@@ -73,12 +92,16 @@ model Doctor {
 }
 
 model Patient {
-  id             Int        @id @default(autoincrement())
-  userId         Int        @unique
-  documentNumber String     @unique
-  phone          String?
-  patientType    PatientType
-  uniCode        String?    @unique
+  id                   Int         @id @default(autoincrement())
+  userId               Int         @unique
+  documentNumber       String      @unique
+  phone                String?     
+  patientType          PatientType
+  uniCode              String?     @unique
+  birthDate            DateTime?   
+  gender               Gender?     
+  emergencyContactName String?     
+  emergencyContactPhone String?    
 
   user         User          @relation(fields: [userId], references: [id])
   appointments Appointment[]
@@ -93,22 +116,34 @@ model Appointment {
   reason      String?
   createdAt   DateTime          @default(now())
 
-  doctor  Doctor  @relation(fields: [doctorId], references: [id])
-  patient Patient @relation(fields: [patientId], references: [id])
+  doctor        Doctor         @relation(fields: [doctorId], references: [id])
+  patient       Patient        @relation(fields: [patientId], references: [id])
+  medicalRecord MedicalRecord? 
 
   @@index([doctorId, scheduledAt])
   @@index([patientId, scheduledAt])
 }
 
 model DoctorSchedule {
-  id                 Int       @id @default(autoincrement())
-  doctorId           Int
-  dayOfWeek          DayOfWeek
-  startTime          DateTime  @db.Time(0)
-  endTime            DateTime  @db.Time(0)
+  id                  Int       @id @default(autoincrement())
+  doctorId            Int
+  dayOfWeek           DayOfWeek
+  startTime           DateTime  @db.Time(0)
+  endTime             DateTime  @db.Time(0)
   slotDurationMinutes Int
 
   doctor Doctor @relation(fields: [doctorId], references: [id])
 
   @@index([doctorId, dayOfWeek])
+}
+
+model MedicalRecord {
+  id           Int      @id @default(autoincrement())
+  appointmentId Int     @unique
+  diagnosis    String   
+  prescription String?  
+  notes        String?  
+  createdAt    DateTime @default(now())
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id])
 }
